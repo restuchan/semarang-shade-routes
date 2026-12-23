@@ -52,6 +52,22 @@ export function createShadeRoutesView({ compareRoutes }) {
     byId('cool-bar').style.width = '0%';
   }
 
+  function showGreenRouteUnavailable(status) {
+    const card = document.querySelector('.route-card.cooler');
+    const labels = {
+      request_failed: ['DATA OSM GAGAL DIMUAT', 'Cek koneksi / coba lagi', 'ERROR'],
+      no_mapped_features: ['FITUR HIJAU TAK TERPETAKAN', 'Data OSM kosong di area ini', 'KOSONG'],
+      no_alternative: ['ALTERNATIF BELUM ADA', 'Valhalla hanya memberi satu rute', '—'],
+      no_better_alternative: ['BELUM ADA OPSI LEBIH HIJAU', 'Alternatif tidak unggul pada proxy', '—'],
+    };
+    const [heading, description, score] = labels[status] || labels.no_alternative;
+    card.querySelector('.route-label').lastChild.textContent = ` ${heading}`;
+    byId('cool-distance').textContent = '—';
+    byId('cool-duration').textContent = description;
+    byId('cool-score').textContent = score;
+    byId('cool-bar').style.width = '0%';
+  }
+
   async function renderRoute() {
     const origin = LOCATIONS[byId('origin').value];
     const destination = LOCATIONS[byId('destination').value];
@@ -64,7 +80,7 @@ export function createShadeRoutesView({ compareRoutes }) {
       if (greenerLayer) map.removeLayer(greenerLayer);
       if (markers) map.removeLayer(markers);
       routeLayer = L.polyline(result.shortest.coordinates, { color: '#e06d45', weight: 5, opacity: 0.92, lineCap: 'round' }).addTo(map);
-      if (result.greener !== result.shortest) {
+      if (result.greener) {
         greenerLayer = L.polyline(result.greener.coordinates, { color: '#39816a', weight: 5, opacity: 0.9, dashArray: '8 7', lineCap: 'round' }).addTo(map);
       }
       markers = L.featureGroup([
@@ -75,16 +91,26 @@ export function createShadeRoutesView({ compareRoutes }) {
       byId('fast-distance').textContent = formatDistance(result.summary.distanceKm);
       byId('fast-duration').textContent = formatDuration(result.summary.durationMinutes);
       byId('fast-km').textContent = `${result.summary.distanceKm.toFixed(1)} km`;
-      const longerDistance = Math.max(result.shortest.distance, result.greener.distance);
+      const longerDistance = Math.max(result.shortest.distance, result.greener?.distance || result.shortest.distance);
       byId('fast-bar').style.width = `${longerDistance ? Math.round((result.shortest.distance / longerDistance) * 100) : 100}%`;
-      byId('cool-distance').textContent = formatDistance(result.greenerSummary.distanceKm);
-      byId('cool-duration').textContent = formatDuration(result.greenerSummary.durationMinutes);
-      byId('cool-score').textContent = result.greener.greenScore === null ? 'N/A' : `${result.greener.greenScore}%`;
-      byId('cool-bar').style.width = `${result.greener.greenScore || 0}%`;
-      const featureMessage = result.featureCount ? `${result.featureCount} fitur hijau OSM dipakai sebagai proksi` : 'fitur hijau OSM tidak tersedia untuk area ini';
-      const routeMessage = result.routeCount > 1 ? 'alternatif dipilih berdasarkan proksi kehijauan' : 'provider hanya mengembalikan satu rute; belum ada alternatif untuk dibandingkan';
+      if (result.greener && result.greenerSummary) {
+        document.querySelector('.route-card.cooler .route-label').lastChild.textContent = ' LEBIH DEKAT AREA HIJAU';
+        byId('cool-distance').textContent = formatDistance(result.greenerSummary.distanceKm);
+        byId('cool-duration').textContent = formatDuration(result.greenerSummary.durationMinutes);
+        byId('cool-score').textContent = `${result.greener.greenScore}%`;
+        byId('cool-bar').style.width = `${result.greener.greenScore}%`;
+      } else {
+        showGreenRouteUnavailable(result.greenStatus);
+      }
+      const statusMessages = {
+        request_failed: 'Permintaan data fitur hijau OpenStreetMap gagal; proxy tidak dihitung',
+        no_mapped_features: 'Tidak ada fitur hijau OpenStreetMap yang terpetakan di area query',
+        no_alternative: 'Valhalla hanya mengembalikan satu rute; tidak ada opsi pembanding',
+        no_better_alternative: 'Alternatif tersedia, tetapi proxy kehijauan tidak lebih tinggi dari rute terpendek',
+        available: `${result.featureCount} fitur hijau OSM dipakai sebagai proxy dan opsi terbaik ditampilkan`,
+      };
       const retrievedAt = new Intl.DateTimeFormat('id-ID', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(result.retrievedAt));
-      setStatus(`Data diperoleh ${retrievedAt}: ${featureMessage}; ${routeMessage}.`);
+      setStatus(`Data diperoleh ${retrievedAt}: ${statusMessages[result.greenStatus]}.`);
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Rute gagal dimuat.', true);
     } finally {
