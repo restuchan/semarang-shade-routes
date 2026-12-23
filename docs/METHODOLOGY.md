@@ -32,7 +32,7 @@ These are analysis windows for this prototype, not administrative boundaries. Th
 5. Convert distance `d` to a proximity score `max(0, 1 - d / 120m)` and average it over samples. The displayed percentage is the rounded average multiplied by 100.
 6. Select the available route with the highest proxy score as the “closer to mapped green features” option. The shortest-distance route remains the baseline.
 
-The route choice is only among alternatives returned by Valhalla; the app does not invent a path when no alternative exists. If there is one route, both cards describe the same route. If green data cannot be fetched or no features are returned, the proxy is unavailable and should not be interpreted as zero shade.
+The route choice is only among alternatives returned by Valhalla; the app does not invent a path when no alternative exists. The result distinguishes four cases: green data request failure, no mapped green features in the query, no route alternative returned, and alternatives returned with no higher proxy score. If green data cannot be fetched or no features are returned, the proxy is unavailable and should not be interpreted as zero shade. The UI never labels a duplicate baseline route as a greener alternative.
 
 ## What this proxy does not measure
 
