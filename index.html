@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7f3" />
+    <meta name="description" content="Eksplorasi rute jalan kaki dengan konteks panas dan kehijauan di Semarang." />
+    <title>Semarang Shade Routes</title>
+    <link rel="preconnect" href="https://unpkg.com" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="./src/presentation/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="#" aria-label="Semarang Shade Routes beranda">
+          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span><strong>shade<span class="brand-dot">.</span>routes</strong><small>SEMARANG URBAN CLIMATE LAB</small></span>
+        </a>
+
+        <div class="intro">
+          <div class="eyebrow"><span class="live-dot"></span> PROTOTIPE RISET KOTA</div>
+          <h1>Jalan lebih<br /><em>teduh.</em></h1>
+          <p>Bandingkan perjalanan kaki dengan konteks panas dan kehijauan kota.</p>
+        </div>
+
+        <section class="route-panel" aria-labelledby="route-heading">
+          <div class="section-head"><div><span class="eyebrow muted">RUTE PILIHAN</span><h2 id="route-heading">Pilih kawasan</h2></div><span class="step">01 / 02</span></div>
+          <div class="area-tabs" role="group" aria-label="Pilih kawasan">
+            <button class="area-tab active" data-area="tembalang"><span class="tab-icon">↗</span><span><strong>Tembalang</strong><small>Kawasan kampus</small></span><span class="radio"></span></button>
+            <button class="area-tab" data-area="center"><span class="tab-icon">⌖</span><span><strong>Simpang Lima → Kota Lama</strong><small>Pusat kota & koridor heritage</small></span><span class="radio"></span></button>
+          </div>
+          <div class="route-inputs">
+            <label><span class="point origin"></span><span class="field"><small>BERANGKAT DARI</small><select id="origin"><option value="tembalang">UNDIP Pleburan / Tembalang</option><option value="simpang">Simpang Lima</option></select></span><span class="swap">↕</span></label>
+            <label><span class="point destination"></span><span class="field"><small>MENUJU</small><select id="destination"><option value="taman">Taman Tirto Agung</option><option value="simpang">Simpang Lima</option><option value="kotalama">Kota Lama</option></select></span></label>
+          </div>
+          <button class="primary-button" id="compare-button"><span>Bandingkan rute</span><span aria-hidden="true">→</span></button>
+          <p class="status" id="status" aria-live="polite">Pilih pasangan titik untuk memuat rute jalan kaki.</p>
+        </section>
+
+        <section class="results" aria-label="Hasil perbandingan rute">
+          <div class="section-head result-head"><div><span class="eyebrow muted">HASIL PERBANDINGAN</span><h2>Perjalananmu</h2></div><span class="result-icon">✳</span></div>
+          <article class="route-card fastest"><div class="card-top"><span class="route-label"><i></i> RUTE TERPENDEK</span><span class="route-number">A</span></div><div class="route-metrics"><strong id="fast-distance">—</strong><span id="fast-duration">Pilih rute dulu</span></div><div class="metric-line"><span>Jarak relatif</span><div class="bar"><i id="fast-bar"></i></div><span id="fast-km">—</span></div></article>
+          <article class="route-card cooler"><div class="card-top"><span class="route-label"><i></i> LEBIH DEKAT AREA HIJAU</span><span class="route-number">B</span></div><div class="route-metrics"><strong id="cool-distance">—</strong><span id="cool-duration">Pilih rute dulu</span></div><div class="metric-line"><span>Proksi kehijauan</span><div class="bar green"><i id="cool-bar"></i></div><span class="pending" id="cool-score">—</span></div><div class="preview-note">Proksi kedekatan ke fitur hijau OSM, bukan ukuran teduh atau suhu jalan.</div></article>
+        </section>
+
+        <div class="sidebar-foot"><span class="data-pill"><i></i> OPEN DATA · PROTOTIPE</span><a href="#method">Metodologi <span>↗</span></a></div>
+      </aside>
+      <main class="map-area">
+        <div id="map" role="region" aria-label="Peta kawasan Semarang"></div>
+        <div class="map-top"><div class="map-title"><span class="map-pin">⌖</span><div><strong id="map-area-title">Tembalang, Semarang</strong><small>JAWA TENGAH · INDONESIA</small></div></div><div class="layers-button"><span>◫</span> <span>Peta OpenStreetMap</span></div></div>
+        <div class="map-legend"><span class="eyebrow muted">RUTE & KONTEKS</span><div><i class="legend-road"></i> Rute terpendek</div><div><i class="legend-green"></i> Opsi dekat fitur hijau</div><div class="legend-note">OSM: green-space proxy · bukan ukuran teduh</div></div>
+        <div class="map-scale"><span>UTARA</span><b>↑</b></div>
+        <div class="map-credit">© OpenStreetMap contributors · route demo</div>
+        <div class="method-card" id="method"><span class="method-spark">✳</span><div><strong>Metode yang transparan</strong><p>Bandingkan rute terpendek dengan alternatif Valhalla yang lebih dekat ke fitur hijau OpenStreetMap. Ini proksi eksplorasi, bukan estimasi suhu atau bayangan.</p></div><button id="close-method" aria-label="Tutup penjelasan">×</button></div>
+        <div class="map-status"><span class="live-dot"></span> DATA TERBUKA <span>·</span> PROKSI KEHIJAUAN OSM</div>
+      </main>
+    </div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
